@@ -1,0 +1,57 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+openapi: 3.0.3
+info:
+  title: GraphFiles
+  version: "1.0"
+  description: >-
+    Curated Microsoft Graph OneDrive operations for Tandem. The upload session
+    returns a pre-authenticated URL; the decide path sends the approved bytes to it. No DELETE.
+servers:
+  - url: https://graph.microsoft.com/v1.0
+security:
+  - microsoftEntra: []
+components:
+  securitySchemes:
+    microsoftEntra:
+      type: openIdConnect
+      openIdConnectUrl: https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
+      description: >-
+        The signed-in user's Microsoft Entra ID token. AgentCore Gateway adds it from AgentCore Identity
+        (on-behalf-of); the model and callers never send or see one.
+paths:
+  /me/drive/items/{itemId}:
+    get:
+      operationId: getDriveItem
+      summary: Metadata of one file in the user's OneDrive.
+      parameters:
+        - {name: itemId, in: path, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Drive item}
+  /me/drive/root/search(q='{q}'):
+    get:
+      operationId: searchDrive
+      summary: Search the user's OneDrive by name or content.
+      parameters:
+        - {name: q, in: path, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Drive items}
+  /me/drive/root:/{path}:/createUploadSession:
+    post:
+      operationId: createUploadSession
+      summary: Start an upload of an approved file to the user's OneDrive (write, needs approval).
+      parameters:
+        - {name: path, in: path, required: true, schema: {type: string}, description: "Folder and file name, e.g. Reports/Plan.xlsx"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                item:
+                  type: object
+                  properties:
+                    "@microsoft.graph.conflictBehavior": {type: string, enum: [rename, replace, fail]}
+      responses:
+        "200": {description: Upload session with uploadUrl}

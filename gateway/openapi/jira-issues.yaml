@@ -1,0 +1,127 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+openapi: 3.0.3
+info:
+  title: JiraIssues
+  version: "1.0"
+  description: >-
+    Curated Jira Cloud REST v3 operations for Tandem. Calls go as the user through the
+    Gateway Atlassian 3LO credential. scripts/setup_agentcore.py replaces the cloud id placeholder.
+    No DELETE.
+servers:
+  - url: https://api.atlassian.com/ex/jira/{{JIRA_CLOUD_ID}}
+security:
+  - atlassianOAuth: []
+components:
+  securitySchemes:
+    atlassianOAuth:
+      type: oauth2
+      description: >-
+        The signed-in user's Atlassian OAuth 2.0 (3LO) token. AgentCore Gateway adds it from AgentCore Identity;
+        the model and callers never send or see one.
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.atlassian.com/authorize
+          tokenUrl: https://auth.atlassian.com/oauth/token
+          scopes:
+            read:jira-work: Read Jira issues
+            write:jira-work: Create and change Jira issues
+            read:jira-user: Read Jira users
+            offline_access: Refresh the token
+paths:
+  /rest/api/3/myself:
+    get:
+      operationId: getMyself
+      summary: The signed-in Jira user.
+      responses:
+        "200": {description: User}
+  /rest/api/3/search/jql:
+    get:
+      operationId: searchIssues
+      summary: Search issues with JQL.
+      parameters:
+        - {name: jql, in: query, required: true, schema: {type: string}}
+        - {name: fields, in: query, schema: {type: string}}
+        - {name: maxResults, in: query, schema: {type: integer, maximum: 50}}
+      responses:
+        "200": {description: Issues}
+  /rest/api/3/issue/{issueIdOrKey}:
+    get:
+      operationId: getIssue
+      summary: One issue.
+      parameters:
+        - {name: issueIdOrKey, in: path, required: true, schema: {type: string}}
+        - {name: fields, in: query, schema: {type: string}}
+      responses:
+        "200": {description: Issue}
+  /rest/api/3/issue/{issueIdOrKey}/transitions:
+    get:
+      operationId: getTransitions
+      summary: Transitions the user can make on an issue now.
+      parameters:
+        - {name: issueIdOrKey, in: path, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Transitions}
+    post:
+      operationId: transitionIssue
+      summary: Move an issue to another status (write, needs a click or a relay-signed watch).
+      parameters:
+        - {name: issueIdOrKey, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [transition]
+              properties:
+                transition: {type: object, required: [id], properties: {id: {type: string}}}
+      responses:
+        "204": {description: Moved}
+  /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes:
+    get:
+      operationId: getCreateMeta
+      summary: Issue types the user can create in a project.
+      parameters:
+        - {name: projectIdOrKey, in: path, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Issue types}
+  /rest/api/3/issue:
+    post:
+      operationId: createIssue
+      summary: Create an issue (write, needs approval).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fields]
+              properties:
+                fields:
+                  type: object
+                  required: [project, issuetype, summary]
+                  properties:
+                    project: {type: object, properties: {key: {type: string}}}
+                    issuetype: {type: object, properties: {name: {type: string}}}
+                    summary: {type: string}
+                    description: {type: object}
+      responses:
+        "201": {description: Created issue}
+  /rest/api/3/issue/{issueIdOrKey}/comment:
+    post:
+      operationId: addComment
+      summary: Add a comment to an issue (write, needs approval).
+      parameters:
+        - {name: issueIdOrKey, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: {type: object}
+      responses:
+        "201": {description: Comment}

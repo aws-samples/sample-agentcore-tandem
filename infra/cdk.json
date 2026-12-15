@@ -1,0 +1,29 @@
+{
+  "app": "uv run --frozen python app.py",
+  "context": {
+    "botAppId": "REPLACE_WITH_TANDEM_BOT_APP_ID",
+    "tenantId": "REPLACE_WITH_TENANT_ID",
+    "allowedServiceHosts": "smba.trafficmanager.net",
+    "tandemApiAudience": "api://REPLACE_WITH_TANDEM_API_APP_ID",
+    "tandemApiProvider": "tandem-microsoft",
+    "atlassianProvider": "tandem-atlassian",
+    "identityMode": "user-jwt",
+    "policyMode": "ENFORCE",
+    "jiraCloudId": "",
+    "jiraSiteUrl": "",
+    "jiraApprovedStatus": "Approved",
+    "jiraRejectedStatus": "Rejected",
+    "approverDomain": "REPLACE_WITH_COMPANY_DOMAIN",
+    "modelId": "us.anthropic.claude-haiku-5-5",
+    "vpcBotAppId": "REPLACE_WITH_TANDEM_BOT_APP_ID",
+    "dnsFirewallAction": "BLOCK",
+    "webSearch": "on",
+    "sharepointTenant": "REPLACE_WITH_SHAREPOINT_TENANT",
+    "alarmEmail": "",
+    "vpcZones": "us-east-1a,us-east-1b",
+    "vpcCidr": "10.40.0.0/16",
+    "runtimeIdleSeconds": "900",
+    "logRetentionDays": "365",
+    "supportUrl": ""
+  }
+}

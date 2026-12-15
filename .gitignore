@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+infra/cdk.out/
+infra/cdk.context.json
+cdk-outputs.json
+teams/*-teams-app.zip
+.DS_Store
+.env
+
+# Security scanner working folders (never publish)
+.ash/
+.holmes/

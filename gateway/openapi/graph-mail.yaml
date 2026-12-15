@@ -1,0 +1,187 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+openapi: 3.0.3
+info:
+  title: GraphMail
+  version: "1.0"
+  description: >-
+    Curated Microsoft Graph mail operations for Tandem. Delegated calls as the user
+    through the Gateway on-behalf-of credential; /me paths only; no DELETE.
+servers:
+  - url: https://graph.microsoft.com/v1.0
+security:
+  - microsoftEntra: []
+components:
+  securitySchemes:
+    microsoftEntra:
+      type: openIdConnect
+      openIdConnectUrl: https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration
+      description: >-
+        The signed-in user's Microsoft Entra ID token. AgentCore Gateway adds it from AgentCore Identity
+        (on-behalf-of); the model and callers never send or see one.
+paths:
+  /me/mailFolders/inbox/messages:
+    get:
+      operationId: listMessages
+      summary: List recent messages in the user's inbox (called from code only; hidden from the model).
+      # $-named parameters are allowed only on code-only operations (CATALOGUE kind "C");
+      # Claude on Bedrock rejects tool input names outside ^[a-zA-Z0-9_.-]{1,64}$. No $orderby:
+      # Graph refuses it together with $search on messages.
+      parameters:
+        - {name: $top, in: query, schema: {type: integer, maximum: 50}}
+        - {name: $select, in: query, schema: {type: string}}
+        - {name: $search, in: query, schema: {type: string}}
+      responses:
+        "200": {description: Messages}
+  /me/messages:
+    get:
+      operationId: listConversationMessages
+      summary: >-
+        List the messages of one email thread, e.g. $filter=conversationId eq 'ID' (called from code
+        only; hidden from the model).
+      parameters:
+        - {name: $filter, in: query, required: true, schema: {type: string}}
+        - {name: $select, in: query, schema: {type: string}}
+        - {name: $top, in: query, schema: {type: integer, maximum: 50}}
+      responses:
+        "200": {description: Messages}
+  /me/messages/{messageId}:
+    get:
+      operationId: getMessage
+      summary: Read one message, including its body and conversationId.
+      parameters:
+        - {name: messageId, in: path, required: true, schema: {type: string}}
+      responses:
+        "200": {description: Message}
+    patch:
+      operationId: updateMessage
+      summary: Flag or categorize a message (write, needs approval).
+      parameters:
+        - {name: messageId, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                flag: {type: object, properties: {flagStatus: {type: string, enum: [flagged, complete, notFlagged]}}}
+                categories: {type: array, maxItems: 10, items: {type: string}}
+      responses:
+        "200": {description: Updated message}
+  /me/mailboxSettings:
+    get:
+      operationId: getMailboxSettings
+      summary: The user's time zone and working hours.
+      responses:
+        "200": {description: Mailbox settings}
+  /me/messages/{messageId}/createReply:
+    post:
+      operationId: createReplyDraft
+      summary: Save a reply in the user's Drafts folder (write, needs approval).
+      parameters:
+        - {name: messageId, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comment]
+              properties:
+                comment: {type: string}
+      responses:
+        "201": {description: Draft message}
+  /me/messages/{messageId}/forward:
+    post:
+      operationId: forwardMessage
+      summary: Forward a message (write, needs approval; never automatic).
+      parameters:
+        - {name: messageId, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [toRecipients]
+              properties:
+                comment: {type: string}
+                toRecipients:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    properties:
+                      emailAddress: {type: object, properties: {address: {type: string}}}
+      responses:
+        "202": {description: Forwarded}
+  /me/messages/{messageId}/move:
+    post:
+      operationId: moveMessage
+      summary: Move a message to another folder (write, needs approval).
+      parameters:
+        - {name: messageId, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [destinationId]
+              properties:
+                destinationId: {type: string}
+      responses:
+        "201": {description: Moved message}
+  /me/messages/{messageId}/reply:
+    post:
+      operationId: replyToMessage
+      summary: Send a reply (write, always needs the Send click).
+      parameters:
+        - {name: messageId, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comment]
+              properties:
+                comment: {type: string}
+      responses:
+        "202": {description: Accepted}
+  /me/sendMail:
+    post:
+      operationId: sendApprovalMail
+      summary: Send the Jira approval request email (write, needs the Enable click).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                saveToSentItems: {type: boolean}
+                message:
+                  type: object
+                  required: [subject, body, toRecipients]
+                  properties:
+                    subject: {type: string}
+                    body:
+                      type: object
+                      properties:
+                        contentType: {type: string, enum: [Text, HTML]}
+                        content: {type: string}
+                    toRecipients:
+                      type: array
+                      maxItems: 1
+                      items:
+                        type: object
+                        properties:
+                          emailAddress:
+                            type: object
+                            properties:
+                              address: {type: string}
+      responses:
+        "202": {description: Accepted}

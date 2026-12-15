@@ -1,0 +1,33 @@
+/* Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+   SPDX-License-Identifier: MIT-0 */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }  /* element display rules must never show what the page hid */
+body { margin: 0; font: 15px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f2328;
+       background: #f5f6f8; display: flex; flex-direction: column; height: 100vh; }
+header { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: #232f3e; color: #fff; }
+header h1 { font-size: 18px; margin: 0; flex: 1; }
+header span { font-size: 13px; opacity: .85; }
+button { font: inherit; border: 0; border-radius: 6px; padding: 8px 14px; background: #2563eb; color: #fff; cursor: pointer; }
+header button { background: transparent; border: 1px solid #ffffff80; padding: 4px 10px; }
+main { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.msg { max-width: 720px; padding: 10px 14px; border-radius: 10px; white-space: pre-wrap; word-wrap: break-word; }
+.me { align-self: flex-end; background: #2563eb; color: #fff; }
+.tandem { align-self: flex-start; background: #fff; border: 1px solid #e3e6ea; }
+.note { align-self: center; color: #6b7280; font-size: 13px; background: none; padding: 2px; }
+.note:empty { display: none; }
+.card { white-space: normal; min-width: 320px; }
+.card .ac-pushButton { margin: 4px 6px 0 0; }
+#signin { margin: auto; text-align: center; }
+#composer { display: flex; gap: 10px; align-items: flex-end; padding: 14px 18px 18px; background: #fff;
+            border-top: 1px solid #e3e6ea; }
+#composer textarea { flex: 1; min-height: 64px; max-height: 220px; resize: none; padding: 12px 14px; font: inherit;
+                     font-size: 16px; line-height: 1.45; border: 1px solid #cfd4da; border-radius: 10px; }
+#composer textarea:focus { outline: 2px solid #2563eb33; border-color: #2563eb; }
+#composer button { height: 48px; padding: 0 22px; font-size: 16px; border-radius: 10px; }
+.tandem p { margin: 0 0 8px; } .tandem p:last-child { margin-bottom: 0; }
+.tandem ul, .tandem ol { margin: 4px 0 8px; padding-left: 22px; } .tandem li { margin: 2px 0; }
+.tandem h3, .tandem h4, .tandem h5, .tandem h6 { margin: 6px 0 6px; font-size: 15px; }
+.tandem code { background: #f1f3f5; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+.tandem a { color: #2563eb; }
+.tandem { white-space: normal; }
+.msg.summary { align-self: flex-start; font-size: 13px; color: #4b5563; background: #eef1f5; border-left: 3px solid #9aa4b2; }

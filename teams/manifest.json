@@ -1,0 +1,57 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "{{BOT_APP_ID}}",
+  "developer": {
+    "name": "Tandem sample",
+    "websiteUrl": "https://{{COMPANY_DOMAIN}}",
+    "privacyUrl": "https://{{COMPANY_DOMAIN}}/privacy",
+    "termsOfUseUrl": "https://{{COMPANY_DOMAIN}}/terms"
+  },
+  "name": {
+    "short": "Tandem",
+    "full": "Tandem: a Microsoft 365 assistant on Amazon Bedrock AgentCore"
+  },
+  "description": {
+    "short": "Drafts email, finds meeting times and works across Microsoft 365.",
+    "full": "Tandem drafts email replies, schedules meetings, searches your files and chats, creates Office files and posts in Teams. It asks before anything is sent, shared or posted."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#2E5BFF",
+  "bots": [
+    {
+      "botId": "{{BOT_APP_ID}}",
+      "scopes": [
+        "personal"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "personal"
+          ],
+          "commands": [
+            {
+              "title": "help",
+              "description": "Show what Tandem can do"
+            },
+            {
+              "title": "settings",
+              "description": "Choose which actions ask first"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": []
+}
